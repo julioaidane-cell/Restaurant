@@ -1,0 +1,53 @@
+# ============================================================================
+# Vee Restaurant — Apache hardening & performance
+# Requires AllowOverride All (default in XAMPP/Apache vhosts).
+# ============================================================================
+
+# --- Directory listing -------------------------------------------------------
+Options -Indexes
+ServerSignature Off
+
+# --- Protect sensitive files ---------------------------------------------------
+# Block direct access to the SQL schema, dotfiles, editor files, etc.
+<FilesMatch "\.(sql|md|log|ini|sh|bat|env)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|package\.json|phpunit\.xml)$">
+    Require all denied
+</FilesMatch>
+
+# --- Block web access to backend-only directories ------------------------------
+# config/, includes/ and database/ are loaded server-side; never serve them.
+RewriteEngine On
+RewriteRule ^(config|includes|database)/ - [F,L]
+
+# --- Compression ---------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# --- Browser caching for static assets ------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 hour"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+</IfModule>
+
+# --- Static assets served with a correct content-type & no sniffing -------------
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    <FilesMatch "\.(css|js|svg|png|jpe?g|webp|gif|ico)$">
+        Header append Cache-Control "public"
+    </FilesMatch>
+</IfModule>

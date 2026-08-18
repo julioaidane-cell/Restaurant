@@ -1,0 +1,22 @@
+# Uploaded media (track via sample placeholders, not real files)
+uploads/menu/*
+uploads/gallery/*
+uploads/brand/*
+!uploads/menu/.gitkeep
+!uploads/gallery/.gitkeep
+!uploads/brand/.gitkeep
+
+# Logs & cache
+*.log
+.cache/
+*.tmp
+
+# Local config / secrets / installer marker
+config/local.php
+config/installed.lock
+
+# PHP / IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
